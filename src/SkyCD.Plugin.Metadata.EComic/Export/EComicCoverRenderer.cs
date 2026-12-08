@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using SkyCD.Plugin.Metadata.EComic.Exceptions;
 using SkyCD.Plugin.Metadata.EComic.Models;
-using SkyCD.Plugin.Preview.Export;
+using SkyCD.Plugin.Imaging;
 
 namespace SkyCD.Plugin.Metadata.EComic.Export;
 
@@ -27,7 +27,6 @@ internal static class EComicCoverRenderer
             options.MaxPagePixels,
             options.JpegQuality,
             "the page",
-            message => new EComicCoverException(message),
             cancellationToken);
     }
 

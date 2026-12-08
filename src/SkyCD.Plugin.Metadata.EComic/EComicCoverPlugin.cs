@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.Plugin.Imaging.Exceptions;
 using SkyCD.Plugin.Metadata.EComic.Exceptions;
 using SkyCD.Plugin.Metadata.EComic.Export;
 using SkyCD.Plugin.Metadata.EComic.Models;
@@ -94,7 +95,7 @@ public sealed class EComicCoverPlugin : IMediaPreviewCapability, IPluginSettings
             {
                 cover = EComicCoverRenderer.Render(page, current.CoverSize, options, cancellationToken);
             }
-            catch (EComicCoverException)
+            catch (Exception exception) when (exception is EComicCoverException or ImageRenderingException)
             {
                 progress?.Report(new MediaProgress(1));
                 return new MediaPreviewResult([]);
