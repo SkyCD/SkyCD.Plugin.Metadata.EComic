@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Media;
 using System;
 using System.Linq;
 using System.Threading;
@@ -22,7 +23,7 @@ public sealed class EComicCoverPluginTests
         var result = await EComicFixtures.GenerateCoverAsync(
             archive, EComicFixtures.Settings(extractCovers: true, coverSize: "200"));
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/jpeg", artifact.ContentType);
         using var cover = EComicFixtures.Decode(artifact.Data);
         Assert.Equal(200, Math.Max(cover.Width, cover.Height));
@@ -37,7 +38,7 @@ public sealed class EComicCoverPluginTests
         var result = await EComicFixtures.GenerateCoverAsync(
             archive, EComicFixtures.Settings(extractCovers: true, coverSize: "720"));
 
-        using var cover = EComicFixtures.Decode(Assert.Single(result.Artifacts).Data);
+        using var cover = EComicFixtures.Decode(Assert.IsType<MediaPreviewArtifact>(result).Data);
         Assert.Equal(120, cover.Width);
         Assert.Equal(180, cover.Height);
     }
@@ -53,7 +54,7 @@ public sealed class EComicCoverPluginTests
         var result = await EComicFixtures.GenerateCoverAsync(
             archive, EComicFixtures.Settings(extractCovers: true));
 
-        using var cover = EComicFixtures.Decode(Assert.Single(result.Artifacts).Data);
+        using var cover = EComicFixtures.Decode(Assert.IsType<MediaPreviewArtifact>(result).Data);
         Assert.Equal(60, cover.Width);
         Assert.Equal(80, cover.Height);
     }
@@ -67,7 +68,7 @@ public sealed class EComicCoverPluginTests
         Assert.Empty(plugin.Descriptor.Extensions);
         var result = await EComicFixtures.GenerateCoverAsync(
             EComicFixtures.ComicWithPage(), EComicFixtures.Settings(extractCovers: false));
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -77,7 +78,7 @@ public sealed class EComicCoverPluginTests
             EComicFixtures.ComicWithPage(),
             EComicFixtures.Settings(collectionEnabled: false, extractCovers: true));
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -87,7 +88,7 @@ public sealed class EComicCoverPluginTests
         var result = await EComicFixtures.GenerateCoverAsync(
             archive, EComicFixtures.Settings(extractCovers: true));
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -99,7 +100,7 @@ public sealed class EComicCoverPluginTests
             EComicFixtures.Settings(extractCovers: true),
             new EComicPluginOptions(maxPagePixels: 100));
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -111,7 +112,7 @@ public sealed class EComicCoverPluginTests
             EComicFixtures.Settings(extractCovers: true),
             new EComicPluginOptions(maxPageBytes: 16));
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -119,7 +120,7 @@ public sealed class EComicCoverPluginTests
     {
         var result = await EComicFixtures.GenerateCoverAsync("not an archive"u8.ToArray());
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -141,7 +142,7 @@ public sealed class EComicCoverPluginTests
         plugin.ApplySettings(EComicFixtures.Settings(extractCovers: true).ToDictionary());
 
         Assert.False(plugin.Descriptor.IsOptIn);
-        Assert.True(plugin.Descriptor.IndexTimePreview);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(plugin.Descriptor.Schema.Fields).Key);
         Assert.Equal(EComicSchema.PreviewSchemaId, plugin.Descriptor.Schema.Id);
         Assert.NotEmpty(plugin.Descriptor.Extensions);
         Assert.Contains(".cbz", plugin.Descriptor.Extensions);

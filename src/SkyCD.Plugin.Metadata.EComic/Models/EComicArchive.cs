@@ -17,7 +17,7 @@ namespace SkyCD.Plugin.Metadata.EComic.Models;
 /// One opened comic container: the archive flavor, the ComicInfo document and the first image page.
 /// </summary>
 /// <remarks>
-/// The archive is read through <see cref="MediaSourceStream"/>, so a large comic is never buffered whole and
+/// The archive is read through the shared stream, so a large comic is never buffered whole and
 /// every read is charged to the host's budget. Only entry headers and the two small payloads the plugin needs
 /// are decompressed. Entry size and visit count are bounded before decompression, and nothing is written to
 /// disk, so archive paths cannot escape anywhere.
@@ -30,13 +30,11 @@ internal sealed class EComicArchive : IDisposable
         [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif", ".tif", ".tiff"];
 
     private readonly IArchive archive;
-    private readonly MediaSourceStream stream;
     private readonly List<UsableEntry> entries;
 
-    private EComicArchive(IArchive archive, MediaSourceStream stream, string container, List<UsableEntry> entries)
+    private EComicArchive(IArchive archive, string container, List<UsableEntry> entries)
     {
         this.archive = archive;
-        this.stream = stream;
         Container = container;
         this.entries = entries;
     }
@@ -44,29 +42,30 @@ internal sealed class EComicArchive : IDisposable
     /// <summary>Detected flavor of the opened container: <c>zip</c>, <c>rar</c>, <c>7z</c> and so on.</summary>
     public string Container { get; }
 
-    public static EComicArchive Open(IMediaSource source, EComicPluginOptions options, CancellationToken cancellationToken)
+    public static EComicArchive Open(Stream stream, EComicPluginOptions options, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (source.Length <= 0)
+        if (!stream.CanSeek)
+            throw new EComicArchiveException("the source does not support seeking");
+        if (stream.Length <= 0)
         {
             throw new EComicArchiveException("the source is empty");
         }
 
-        var stream = new MediaSourceStream(source, cancellationToken);
+        stream.Position = 0;
         IArchive? archive = null;
         try
         {
             archive = ArchiveFactory.OpenArchive(stream, new ReaderOptions { LeaveStreamOpen = true });
             var entries = ListEntries(archive, options, cancellationToken);
-            return new EComicArchive(archive, stream, ContainerName(archive.Type), entries);
+            return new EComicArchive(archive, ContainerName(archive.Type), entries);
         }
         catch (Exception exception) when (IsFormatFailure(exception))
         {
             archive?.Dispose();
-            stream.Dispose();
             throw new EComicArchiveException("the container is not a readable comic archive", exception);
         }
     }
@@ -114,7 +113,6 @@ internal sealed class EComicArchive : IDisposable
     public void Dispose()
     {
         archive.Dispose();
-        stream.Dispose();
     }
 
     private static List<UsableEntry> ListEntries(IArchive archive, EComicPluginOptions options, CancellationToken cancellationToken)
