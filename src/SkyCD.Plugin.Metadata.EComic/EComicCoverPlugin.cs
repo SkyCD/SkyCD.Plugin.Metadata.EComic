@@ -21,8 +21,20 @@ namespace SkyCD.Plugin.Metadata.EComic;
 /// yield an empty artifact list, which is the explicit "no cover" state. Extraction of metadata is never
 /// affected by a cover failure.
 /// </remarks>
-public sealed class EComicCoverPlugin : IMediaPreviewCapability, IPluginSettingsConsumer
+public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsumer
 {
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "Comic Cover";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
     private const int ProviderPriority = 10;
     private const string CoverContentType = "image/jpeg";
 
@@ -46,48 +58,47 @@ public sealed class EComicCoverPlugin : IMediaPreviewCapability, IPluginSettings
             var current = settings;
             return current.CollectionEnabled && current.ExtractCovers
                 ? new MediaDescriptor(current.Extensions, EComicSchema.ContentTypes, EComicSchema.Preview,
-                    Priority: ProviderPriority, IndexTimePreview: true)
-                : new MediaDescriptor([], [], EComicSchema.Preview, Priority: ProviderPriority,
-                    IndexTimePreview: true);
+                    Priority: ProviderPriority)
+                : new MediaDescriptor([], [], EComicSchema.Preview, Priority: ProviderPriority);
         }
     }
 
     public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
         this.settings = EComicSettings.From(settings);
 
-    public async Task<MediaPreviewResult> GeneratePreviewAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
         var current = settings;
         if (!current.CollectionEnabled || !current.ExtractCovers)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaPreviewResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
         EComicArchive archive;
         try
         {
-            archive = EComicArchive.Open(source, options, cancellationToken);
+            archive = EComicArchive.Open(input.Stream, options, cancellationToken);
         }
         catch (EComicArchiveException)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaPreviewResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
         using (archive)
         {
-            progress?.Report(new MediaProgress(0.3));
+            input.Progress?.Report(new MediaProgress(0.3));
             var page = await archive.ReadFirstPageAsync(options, cancellationToken).ConfigureAwait(false);
-            progress?.Report(new MediaProgress(0.7));
+            input.Progress?.Report(new MediaProgress(0.7));
             if (page is null)
             {
-                progress?.Report(new MediaProgress(1));
-                return new MediaPreviewResult([]);
+                input.Progress?.Report(new MediaProgress(1));
+                return MetadataGatheringResult.Skip(SourceId);
             }
 
             byte[] cover;
@@ -97,12 +108,13 @@ public sealed class EComicCoverPlugin : IMediaPreviewCapability, IPluginSettings
             }
             catch (Exception exception) when (exception is EComicCoverException or ImageRenderingException)
             {
-                progress?.Report(new MediaProgress(1));
-                return new MediaPreviewResult([]);
+                input.Progress?.Report(new MediaProgress(1));
+                return MetadataGatheringResult.Skip(SourceId);
             }
 
-            progress?.Report(new MediaProgress(1));
-            return new MediaPreviewResult([new MediaPreviewArtifact(CoverContentType, cover)]);
+            input.Progress?.Report(new MediaProgress(1));
+            properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(CoverContentType, cover);
+            return MetadataGatheringResult.Success(SourceId);
         }
     }
 }

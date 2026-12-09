@@ -27,21 +27,12 @@ public sealed class EComicMetadataPlugin : IMetadataGatherer, IPluginSettingsCon
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private const int ProviderPriority = 10;
 
@@ -73,71 +64,69 @@ public sealed class EComicMetadataPlugin : IMetadataGatherer, IPluginSettingsCon
     public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
         this.settings = EComicSettings.From(settings);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
         var current = settings;
         if (!current.CollectionEnabled)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaExtractionResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
         EComicArchive archive;
         try
         {
-            archive = EComicArchive.Open(source, options, cancellationToken);
+            archive = EComicArchive.Open(input.Stream, options, cancellationToken);
         }
         catch (EComicArchiveException)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaExtractionResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
         using (archive)
         {
-            progress?.Report(new MediaProgress(0.3));
+            input.Progress?.Report(new MediaProgress(0.3));
             var information = await archive.ReadComicInfoAsync(options, cancellationToken).ConfigureAwait(false);
-            progress?.Report(new MediaProgress(0.8));
+            input.Progress?.Report(new MediaProgress(0.8));
 
-            var values = BuildValues(information, archive.Container, current);
-            progress?.Report(new MediaProgress(1));
-            return new MediaExtractionResult(values);
+            WriteProperties(properties, information, archive.Container, current);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Success(SourceId);
         }
     }
 
     /// <summary>
-    /// Projects ComicInfo onto the published schema. Role fields — writer tags and the preferred name — appear
+    /// Projects ComicInfo onto the published schema. Writer tags and the preferred name appear
     /// only while their user option is enabled, because the host applies exactly what was published.
     /// </summary>
-    internal static List<MediaMetadataValue> BuildValues(ComicInfo information, string container, EComicSettings settings)
+    private static void WriteProperties(IDictionary<string, object> properties, ComicInfo information, string container, EComicSettings settings)
     {
         ArgumentNullException.ThrowIfNull(information);
         ArgumentNullException.ThrowIfNull(settings);
 
-        var values = new List<MediaMetadataValue>
-        {
-            new(EComicSchema.Container, MediaMetadataType.Text, Text: container)
-        };
+        properties[EComicSchema.Container] = container;
 
-        AddText(values, EComicSchema.Series, information.Series);
-        AddText(values, EComicSchema.Title, information.Title);
-        AddText(values, EComicSchema.Number, information.Number);
-        AddText(values, EComicSchema.Volume, information.Volume);
+        AddText(properties, EComicSchema.Series, information.Series);
+        AddText(properties, EComicSchema.Title, information.Title);
+        AddText(properties, EComicSchema.Number, information.Number);
+        AddText(properties, EComicSchema.Volume, information.Volume);
         if (settings.TagWriters)
         {
-            AddText(values, EComicSchema.Writer, information.Writer);
+            AddText(properties, EComicSchema.Writer, information.Writer);
+            AddText(properties, MetadataPropertyNames.Tags, information.Writer);
         }
 
-        AddText(values, EComicSchema.Publisher, information.Publisher);
-        AddText(values, EComicSchema.Genre, information.Genre);
-        AddInteger(values, EComicSchema.Year, information.Year);
-        AddInteger(values, EComicSchema.PageCount, information.PageCount);
-        AddText(values, EComicSchema.LanguageIso, information.LanguageIso);
-        AddText(values, EComicSchema.Summary, information.Summary);
+        AddText(properties, EComicSchema.Publisher, information.Publisher);
+        AddText(properties, EComicSchema.Genre, information.Genre);
+        AddInteger(properties, EComicSchema.Year, information.Year);
+        AddInteger(properties, EComicSchema.PageCount, information.PageCount);
+        AddText(properties, EComicSchema.LanguageIso, information.LanguageIso);
+        AddText(properties, EComicSchema.Summary, information.Summary);
 
         var preferred = settings.NameSource switch
         {
@@ -145,24 +134,23 @@ public sealed class EComicMetadataPlugin : IMetadataGatherer, IPluginSettingsCon
             EComicNameSource.Title => information.Title,
             _ => null
         };
-        AddText(values, EComicSchema.PreferredName, preferred);
+        AddText(properties, EComicSchema.PreferredName, preferred);
 
-        return values;
     }
 
-    private static void AddText(List<MediaMetadataValue> values, string key, string? text)
+    private static void AddText(IDictionary<string, object> properties, string key, string? text)
     {
         if (!string.IsNullOrWhiteSpace(text))
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: text));
+            properties[key] = text;
         }
     }
 
-    private static void AddInteger(List<MediaMetadataValue> values, string key, int? number)
+    private static void AddInteger(IDictionary<string, object> properties, string key, int? number)
     {
         if (number is > 0)
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Integer, Integer: number));
+            properties[key] = number.Value;
         }
     }
 }

@@ -35,7 +35,7 @@ public static class EComicSchema
     /// The name the catalog browser may show instead of the file name. It carries the series or title value
     /// the user selected, so switching the option never rewrites a catalogued file name.
     /// </summary>
-    public const string PreferredName = "PreferredName";
+    public const string PreferredName = MetadataPropertyNames.PreferredName;
 
     public static readonly IReadOnlyList<string> DefaultExtensions = [".cbz", ".cbr", ".cb7"];
 
@@ -52,21 +52,22 @@ public static class EComicSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Container, MediaMetadataType.Text),
-        new MediaMetadataField(Series, MediaMetadataType.Text),
-        new MediaMetadataField(Title, MediaMetadataType.Text),
-        new MediaMetadataField(Number, MediaMetadataType.Text),
-        new MediaMetadataField(Volume, MediaMetadataType.Text),
-        new MediaMetadataField(Writer, MediaMetadataType.Text, Role: MediaMetadataFieldRole.Tags),
-        new MediaMetadataField(Publisher, MediaMetadataType.Text),
-        new MediaMetadataField(Genre, MediaMetadataType.Text),
-        new MediaMetadataField(Year, MediaMetadataType.Integer),
-        new MediaMetadataField(PageCount, MediaMetadataType.Integer),
-        new MediaMetadataField(LanguageIso, MediaMetadataType.Text),
-        new MediaMetadataField(Summary, MediaMetadataType.Text),
-        new MediaMetadataField(PreferredName, MediaMetadataType.Text, Role: MediaMetadataFieldRole.PreferredName)
+        new MediaMetadataField(Container),
+        new MediaMetadataField(Series),
+        new MediaMetadataField(Title),
+        new MediaMetadataField(Number),
+        new MediaMetadataField(Volume),
+        new MediaMetadataField(Writer),
+        new MediaMetadataField(MetadataPropertyNames.Tags),
+        new MediaMetadataField(Publisher),
+        new MediaMetadataField(Genre),
+        new MediaMetadataField(Year),
+        new MediaMetadataField(PageCount),
+        new MediaMetadataField(LanguageIso),
+        new MediaMetadataField(Summary),
+        new MediaMetadataField(PreferredName)
     ]);
 
     /// <summary>Preview results carry the cover image itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, []);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
 }

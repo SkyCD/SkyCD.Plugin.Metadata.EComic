@@ -105,7 +105,7 @@ internal static class EComicFixtures
         return EComicSettings.From(values);
     }
 
-    public static async Task<MediaExtractionResult> ExtractMetadataAsync(
+    public static async Task<Dictionary<string, object>> ExtractMetadataAsync(
         byte[] archive,
         string extension = ".cbz",
         EComicSettings? settings = null,
@@ -118,14 +118,10 @@ internal static class EComicFixtures
             plugin.ApplySettings(settings.ToDictionary());
         }
 
-        return await plugin.ExtractAsync(
-            new MediaItem(extension, null, archive.Length),
-            new ByteArrayMediaSource(archive),
-            progress: null,
-            cancellationToken);
+        return await GatherAsync(plugin, extension, archive, cancellationToken);
     }
 
-    public static async Task<MediaPreviewResult> GenerateCoverAsync(
+    public static async Task<MediaPreviewArtifact?> GenerateCoverAsync(
         byte[] archive,
         EComicSettings? settings = null,
         EComicPluginOptions? options = null,
@@ -135,11 +131,19 @@ internal static class EComicFixtures
         var plugin = new EComicCoverPlugin(options ?? EComicPluginOptions.Default);
         plugin.ApplySettings((settings ?? Settings(extractCovers: true)).ToDictionary());
 
-        return await plugin.GeneratePreviewAsync(
-            new MediaItem(extension, null, archive.Length),
-            new ByteArrayMediaSource(archive),
-            progress: null,
-            cancellationToken);
+        var properties = await GatherAsync(plugin, extension, archive, cancellationToken);
+        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+    }
+
+    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
+        byte[] bytes, CancellationToken token)
+    {
+        using var source = new ByteArrayMetadataStream(bytes);
+        var name = "fixture" + extension;
+        using var input = new MetadataGatheringInput(name, source);
+        var properties = new Dictionary<string, object>();
+        await gatherer.GatherAsync(MetadataTarget.FilePath(name), properties, input, token);
+        return properties;
     }
 
     public static SKBitmap Decode(ReadOnlyMemory<byte> data)
