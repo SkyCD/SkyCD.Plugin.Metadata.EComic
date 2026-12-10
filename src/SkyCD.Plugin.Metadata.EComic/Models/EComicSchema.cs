@@ -69,5 +69,5 @@ public static class EComicSchema
     ]);
 
     /// <summary>Preview results carry the cover image itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.CoverImage)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
 }

@@ -133,7 +133,7 @@ internal static class EComicFixtures
         plugin.ApplySettings((settings ?? Settings(extractCovers: true)).ToDictionary());
 
         var properties = await GatherAsync(plugin, extension, archive, cancellationToken);
-        return properties.GetValueOrDefault(KnownPropertyKeys.CoverImage) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as MediaPreviewArtifact;
     }
 
     internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
