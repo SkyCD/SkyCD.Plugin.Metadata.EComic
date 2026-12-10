@@ -36,7 +36,6 @@ public static class EComicSchema
     /// The name the catalog browser may show instead of the file name. It carries the series or title value
     /// the user selected, so switching the option never rewrites a catalogued file name.
     /// </summary>
-    public const string PreferredName = MetadataPropertyNames.PreferredName;
 
     public static readonly IReadOnlyList<string> DefaultExtensions = [".cbz", ".cbr", ".cb7"];
 
@@ -59,14 +58,14 @@ public static class EComicSchema
         new MediaMetadataField(Number),
         new MediaMetadataField(Volume),
         new MediaMetadataField(Writer),
-        new MediaMetadataField(MetadataPropertyNames.Tags),
+        new MediaMetadataField(KnownPropertyKeys.Tags),
         new MediaMetadataField(Publisher),
         new MediaMetadataField(Genre),
         new MediaMetadataField(Year),
         new MediaMetadataField(PageCount),
         new MediaMetadataField(LanguageIso),
         new MediaMetadataField(Summary),
-        new MediaMetadataField(PreferredName)
+        new MediaMetadataField(KnownPropertyKeys.PreferredName)
     ]);
 
     /// <summary>Preview results carry the cover image itself rather than values, so the schema is identity only.</summary>

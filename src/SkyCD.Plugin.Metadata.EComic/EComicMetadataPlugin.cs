@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -118,7 +119,7 @@ public sealed class EComicMetadataPlugin : IMetadataGatherer, IPluginSettingsCon
         if (settings.TagWriters)
         {
             AddText(properties, EComicSchema.Writer, information.Writer);
-            AddText(properties, MetadataPropertyNames.Tags, information.Writer);
+            AddText(properties, KnownPropertyKeys.Tags, information.Writer);
         }
 
         AddText(properties, EComicSchema.Publisher, information.Publisher);
@@ -134,7 +135,7 @@ public sealed class EComicMetadataPlugin : IMetadataGatherer, IPluginSettingsCon
             EComicNameSource.Title => information.Title,
             _ => null
         };
-        AddText(properties, EComicSchema.PreferredName, preferred);
+        AddText(properties, KnownPropertyKeys.PreferredName, preferred);
 
     }
 
