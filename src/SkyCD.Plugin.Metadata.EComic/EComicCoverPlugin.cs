@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -113,7 +114,7 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
             }
 
             input.Progress?.Report(new MediaProgress(1));
-            properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(CoverContentType, cover);
+            properties[KnownPropertyKeys.CoverImage] = new MediaPreviewArtifact(CoverContentType, cover);
             return MetadataGatheringResult.Success(SourceId);
         }
     }

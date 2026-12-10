@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -14,7 +15,7 @@ public static class EComicSchema
     public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.ecomic.preview";
-    public const int PreviewSchemaVersion = 1;
+    public const int PreviewSchemaVersion = 2;
 
     /// <summary>The archive flavor detected from the bytes, for example <c>zip</c>, <c>rar</c> or <c>7z</c>.</summary>
     public const string Container = "Container";
@@ -69,5 +70,5 @@ public static class EComicSchema
     ]);
 
     /// <summary>Preview results carry the cover image itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.CoverImage)]);
 }

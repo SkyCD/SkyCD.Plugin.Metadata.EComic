@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -132,7 +133,7 @@ internal static class EComicFixtures
         plugin.ApplySettings((settings ?? Settings(extractCovers: true)).ToDictionary());
 
         var properties = await GatherAsync(plugin, extension, archive, cancellationToken);
-        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.CoverImage) as MediaPreviewArtifact;
     }
 
     internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
