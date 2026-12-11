@@ -104,7 +104,7 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
             }
 
             input.Progress?.Report(new MediaProgress(1));
-            properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(CoverContentType, cover);
+            properties[KnownPropertyKeys.Thumbnail] = cover;
             return MetadataGatheringResult.Success(SourceId);
         }
     }

@@ -24,9 +24,9 @@ public sealed class EComicCoverPluginTests
         var result = await EComicFixtures.GenerateCoverAsync(
             archive, EComicFixtures.Settings(extractCovers: true, coverSize: "200"));
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/jpeg", artifact.ContentType);
-        using var cover = EComicFixtures.Decode(artifact.Data);
+        var artifact = Assert.IsType<byte[]>(result);
+
+        using var cover = EComicFixtures.Decode(artifact);
         Assert.Equal(200, Math.Max(cover.Width, cover.Height));
         Assert.Equal(133, cover.Width);
         Assert.Equal(200, cover.Height);
@@ -39,7 +39,7 @@ public sealed class EComicCoverPluginTests
         var result = await EComicFixtures.GenerateCoverAsync(
             archive, EComicFixtures.Settings(extractCovers: true, coverSize: "720"));
 
-        using var cover = EComicFixtures.Decode(Assert.IsType<MediaPreviewArtifact>(result).Data);
+        using var cover = EComicFixtures.Decode(Assert.IsType<byte[]>(result));
         Assert.Equal(120, cover.Width);
         Assert.Equal(180, cover.Height);
     }
@@ -55,7 +55,7 @@ public sealed class EComicCoverPluginTests
         var result = await EComicFixtures.GenerateCoverAsync(
             archive, EComicFixtures.Settings(extractCovers: true));
 
-        using var cover = EComicFixtures.Decode(Assert.IsType<MediaPreviewArtifact>(result).Data);
+        using var cover = EComicFixtures.Decode(Assert.IsType<byte[]>(result));
         Assert.Equal(60, cover.Width);
         Assert.Equal(80, cover.Height);
     }
