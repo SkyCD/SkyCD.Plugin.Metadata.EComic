@@ -49,10 +49,10 @@ internal sealed class EComicArchive : IDisposable
         cancellationToken.ThrowIfCancellationRequested();
 
         if (!stream.CanSeek)
-            throw new EComicArchiveException("the source does not support seeking");
+            throw new EComicNonSeekableSourceException();
         if (stream.Length <= 0)
         {
-            throw new EComicArchiveException("the source is empty");
+            throw new EComicEmptySourceException();
         }
 
         stream.Position = 0;
@@ -66,7 +66,7 @@ internal sealed class EComicArchive : IDisposable
         catch (Exception exception) when (IsFormatFailure(exception))
         {
             archive?.Dispose();
-            throw new EComicArchiveException("the container is not a readable comic archive", exception);
+            throw new EComicUnreadableArchiveException(exception);
         }
     }
 
