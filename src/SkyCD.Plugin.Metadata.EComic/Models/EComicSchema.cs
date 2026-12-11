@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -12,10 +12,8 @@ namespace SkyCD.Plugin.Metadata.EComic.Models;
 public static class EComicSchema
 {
     public const string MetadataSchemaId = "skycd.ecomic.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.ecomic.preview";
-    public const int PreviewSchemaVersion = 2;
 
     /// <summary>The archive flavor detected from the bytes, for example <c>zip</c>, <c>rar</c> or <c>7z</c>.</summary>
     public const string Container = "Container";
@@ -50,24 +48,5 @@ public static class EComicSchema
         "application/x-cb7"
     ];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(Series),
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Number),
-        new MediaMetadataField(Volume),
-        new MediaMetadataField(Writer),
-        new MediaMetadataField(KnownPropertyKeys.Tags),
-        new MediaMetadataField(Publisher),
-        new MediaMetadataField(Genre),
-        new MediaMetadataField(Year),
-        new MediaMetadataField(PageCount),
-        new MediaMetadataField(LanguageIso),
-        new MediaMetadataField(Summary),
-        new MediaMetadataField(KnownPropertyKeys.PreferredName)
-    ]);
-
     /// <summary>Preview results carry the cover image itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
 }

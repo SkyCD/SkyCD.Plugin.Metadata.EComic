@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -24,13 +24,10 @@ namespace SkyCD.Plugin.Metadata.EComic;
 /// </remarks>
 public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsumer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => EComicSchema.PreviewSchemaId;
     public string DisplayName => "Comic Thumbnail";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -52,17 +49,10 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor
-    {
-        get
-        {
-            var current = settings;
-            return current.CollectionEnabled && current.ExtractCovers
-                ? new MediaDescriptor(current.Extensions, EComicSchema.ContentTypes, EComicSchema.Preview,
-                    Priority: ProviderPriority)
-                : new MediaDescriptor([], [], EComicSchema.Preview, Priority: ProviderPriority);
-        }
-    }
+    public IReadOnlyList<string> SupportedExtensions => settings.CollectionEnabled && settings.ExtractCovers ? settings.Extensions : [];
+    public IReadOnlyList<string> SupportedContentTypes => settings.CollectionEnabled && settings.ExtractCovers ? EComicSchema.ContentTypes : [];
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
         this.settings = EComicSettings.From(settings);
@@ -70,7 +60,7 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         var current = settings;
@@ -114,7 +104,7 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
             }
 
             input.Progress?.Report(new MediaProgress(1));
-            properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(CoverContentType, cover);
+            properties[KnownPropertyKeys.Thumbnail] = cover;
             return MetadataGatheringResult.Success(SourceId);
         }
     }

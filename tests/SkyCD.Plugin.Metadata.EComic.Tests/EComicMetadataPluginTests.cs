@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using System;
 using System.Linq;
@@ -37,13 +37,6 @@ public sealed class EComicMetadataPluginTests
         // Role fields stay unpublished while their option is off, even though they are declared.
         Assert.False(values.ContainsKey(EComicSchema.Writer));
         Assert.False(values.ContainsKey(KnownPropertyKeys.PreferredName));
-    }
-
-    [Fact]
-    public void SchemaDeclaresThePropertiesTheHostApplies()
-    {
-        Assert.Contains(EComicSchema.Metadata.Fields, field => field.Key == KnownPropertyKeys.Tags);
-        Assert.Contains(EComicSchema.Metadata.Fields, field => field.Key == KnownPropertyKeys.PreferredName);
     }
 
     [Fact]
@@ -154,8 +147,8 @@ public sealed class EComicMetadataPluginTests
         var plugin = new EComicMetadataPlugin();
         plugin.ApplySettings(EComicFixtures.Settings(collectionEnabled: false).ToDictionary());
 
-        Assert.Empty(plugin.Descriptor.Extensions);
-        Assert.Empty(plugin.Descriptor.ContentTypes);
+        Assert.Empty(plugin.SupportedExtensions);
+        Assert.Empty(plugin.SupportedContentTypes);
 
         var result = await EComicFixtures.GatherAsync(plugin, ".cbz", EComicFixtures.ComicWithPage(),
             CancellationToken.None);
@@ -168,7 +161,7 @@ public sealed class EComicMetadataPluginTests
         var plugin = new EComicMetadataPlugin();
         plugin.ApplySettings(EComicFixtures.Settings(extensions: "CBZ; .cb7 , cbz").ToDictionary());
 
-        Assert.Equal([".cbz", ".cb7"], plugin.Descriptor.Extensions);
+        Assert.Equal([".cbz", ".cb7"], plugin.SupportedExtensions);
     }
 
     [Fact]
