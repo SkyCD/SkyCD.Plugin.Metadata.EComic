@@ -52,22 +52,22 @@ public static class EComicSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(Series),
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Number),
-        new MediaMetadataField(Volume),
-        new MediaMetadataField(Writer),
-        new MediaMetadataField(KnownPropertyKeys.Tags),
-        new MediaMetadataField(Publisher),
-        new MediaMetadataField(Genre),
-        new MediaMetadataField(Year),
-        new MediaMetadataField(PageCount),
-        new MediaMetadataField(LanguageIso),
-        new MediaMetadataField(Summary),
-        new MediaMetadataField(KnownPropertyKeys.PreferredName)
+        Container,
+        Series,
+        Title,
+        Number,
+        Volume,
+        Writer,
+        KnownPropertyKeys.Tags,
+        Publisher,
+        Genre,
+        Year,
+        PageCount,
+        LanguageIso,
+        Summary,
+        KnownPropertyKeys.PreferredName
     ]);
 
     /// <summary>Preview results carry the cover image itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
 }

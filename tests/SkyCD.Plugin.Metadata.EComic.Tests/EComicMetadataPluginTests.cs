@@ -42,8 +42,8 @@ public sealed class EComicMetadataPluginTests
     [Fact]
     public void SchemaDeclaresThePropertiesTheHostApplies()
     {
-        Assert.Contains(EComicSchema.Metadata.Fields, field => field.Key == KnownPropertyKeys.Tags);
-        Assert.Contains(EComicSchema.Metadata.Fields, field => field.Key == KnownPropertyKeys.PreferredName);
+        Assert.Contains(KnownPropertyKeys.Tags, EComicSchema.Metadata.PropertyKeys);
+        Assert.Contains(KnownPropertyKeys.PreferredName, EComicSchema.Metadata.PropertyKeys);
     }
 
     [Fact]
