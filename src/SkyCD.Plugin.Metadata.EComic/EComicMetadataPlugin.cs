@@ -23,7 +23,7 @@ namespace SkyCD.Plugin.Metadata.EComic;
 /// </remarks>
 public sealed class EComicMetadataPlugin : IMetadataGatherer, IPluginSettingsConsumer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "E Comic Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -56,9 +56,8 @@ public sealed class EComicMetadataPlugin : IMetadataGatherer, IPluginSettingsCon
         {
             var current = settings;
             return current.CollectionEnabled
-                ? new MediaDescriptor(current.Extensions, EComicSchema.ContentTypes, EComicSchema.Metadata,
-                    Priority: ProviderPriority)
-                : new MediaDescriptor([], [], EComicSchema.Metadata, Priority: ProviderPriority);
+                ? EComicSchema.Metadata with { Extensions = current.Extensions, ContentTypes = EComicSchema.ContentTypes, Priority = ProviderPriority }
+                : EComicSchema.Metadata with { Priority = ProviderPriority };
         }
     }
 

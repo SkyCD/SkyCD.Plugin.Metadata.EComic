@@ -143,8 +143,8 @@ public sealed class EComicCoverPluginTests
         plugin.ApplySettings(EComicFixtures.Settings(extractCovers: true).ToDictionary());
 
         Assert.False(plugin.Descriptor.IsOptIn);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(plugin.Descriptor.Schema.PropertyKeys));
-        Assert.Equal(EComicSchema.PreviewSchemaId, plugin.Descriptor.Schema.Id);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(plugin.Descriptor.PropertyKeys));
+        Assert.Equal(EComicSchema.PreviewSchemaId, plugin.Descriptor.SchemaId);
         Assert.NotEmpty(plugin.Descriptor.Extensions);
         Assert.Contains(".cbz", plugin.Descriptor.Extensions);
         Assert.Contains(".cbr", plugin.Descriptor.Extensions);

@@ -24,7 +24,7 @@ namespace SkyCD.Plugin.Metadata.EComic;
 /// </remarks>
 public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsumer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Comic Thumbnail";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -58,9 +58,8 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
         {
             var current = settings;
             return current.CollectionEnabled && current.ExtractCovers
-                ? new MediaDescriptor(current.Extensions, EComicSchema.ContentTypes, EComicSchema.Preview,
-                    Priority: ProviderPriority)
-                : new MediaDescriptor([], [], EComicSchema.Preview, Priority: ProviderPriority);
+                ? EComicSchema.Preview with { Extensions = current.Extensions, ContentTypes = EComicSchema.ContentTypes, Priority = ProviderPriority }
+                : EComicSchema.Preview with { Priority = ProviderPriority };
         }
     }
 
