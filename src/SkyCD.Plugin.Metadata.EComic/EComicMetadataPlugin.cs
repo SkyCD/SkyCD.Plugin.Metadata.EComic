@@ -52,10 +52,10 @@ public sealed class EComicMetadataPlugin : IMetadataGatherer, IPluginSettingsCon
     public int OutputSchemaVersion => EComicSchema.MetadataSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => EComicSchema.MetadataPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => settings.CollectionEnabled ? settings.Extensions : [];
-    public IReadOnlyList<string> FileContentTypes => settings.CollectionEnabled ? EComicSchema.ContentTypes : [];
-    public int FilePriority => ProviderPriority;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => settings.CollectionEnabled ? settings.Extensions : [];
+    public IReadOnlyList<string> SupportedContentTypes => settings.CollectionEnabled ? EComicSchema.ContentTypes : [];
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
         this.settings = EComicSettings.From(settings);

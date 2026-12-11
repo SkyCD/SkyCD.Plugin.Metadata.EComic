@@ -154,8 +154,8 @@ public sealed class EComicMetadataPluginTests
         var plugin = new EComicMetadataPlugin();
         plugin.ApplySettings(EComicFixtures.Settings(collectionEnabled: false).ToDictionary());
 
-        Assert.Empty(plugin.FileExtensions);
-        Assert.Empty(plugin.FileContentTypes);
+        Assert.Empty(plugin.SupportedExtensions);
+        Assert.Empty(plugin.SupportedContentTypes);
 
         var result = await EComicFixtures.GatherAsync(plugin, ".cbz", EComicFixtures.ComicWithPage(),
             CancellationToken.None);
@@ -168,7 +168,7 @@ public sealed class EComicMetadataPluginTests
         var plugin = new EComicMetadataPlugin();
         plugin.ApplySettings(EComicFixtures.Settings(extensions: "CBZ; .cb7 , cbz").ToDictionary());
 
-        Assert.Equal([".cbz", ".cb7"], plugin.FileExtensions);
+        Assert.Equal([".cbz", ".cb7"], plugin.SupportedExtensions);
     }
 
     [Fact]

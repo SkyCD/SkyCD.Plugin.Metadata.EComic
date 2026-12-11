@@ -54,10 +54,10 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
     public int OutputSchemaVersion => EComicSchema.PreviewSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => EComicSchema.PreviewPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => settings.CollectionEnabled && settings.ExtractCovers ? settings.Extensions : [];
-    public IReadOnlyList<string> FileContentTypes => settings.CollectionEnabled && settings.ExtractCovers ? EComicSchema.ContentTypes : [];
-    public int FilePriority => ProviderPriority;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => settings.CollectionEnabled && settings.ExtractCovers ? settings.Extensions : [];
+    public IReadOnlyList<string> SupportedContentTypes => settings.CollectionEnabled && settings.ExtractCovers ? EComicSchema.ContentTypes : [];
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
         this.settings = EComicSettings.From(settings);
