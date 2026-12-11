@@ -50,8 +50,7 @@ public static class EComicSchema
         "application/x-cb7"
     ];
 
-    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         Container,
         Series,
         Title,
@@ -66,8 +65,8 @@ public static class EComicSchema
         LanguageIso,
         Summary,
         KnownPropertyKeys.PreferredName
-    ]);
+    ];
 
     /// <summary>Preview results carry the cover image itself rather than values, so the schema is identity only.</summary>
-    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
+    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }

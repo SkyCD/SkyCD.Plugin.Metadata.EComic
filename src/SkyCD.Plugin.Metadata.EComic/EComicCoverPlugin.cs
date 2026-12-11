@@ -24,11 +24,9 @@ namespace SkyCD.Plugin.Metadata.EComic;
 /// </remarks>
 public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsumer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Comic Thumbnail";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -52,16 +50,14 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor
-    {
-        get
-        {
-            var current = settings;
-            return current.CollectionEnabled && current.ExtractCovers
-                ? EComicSchema.Preview with { Extensions = current.Extensions, ContentTypes = EComicSchema.ContentTypes, Priority = ProviderPriority }
-                : EComicSchema.Preview with { Priority = ProviderPriority };
-        }
-    }
+    public string OutputSchemaId => EComicSchema.PreviewSchemaId;
+    public int OutputSchemaVersion => EComicSchema.PreviewSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => EComicSchema.PreviewPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => settings.CollectionEnabled && settings.ExtractCovers ? settings.Extensions : [];
+    public IReadOnlyList<string> FileContentTypes => settings.CollectionEnabled && settings.ExtractCovers ? EComicSchema.ContentTypes : [];
+    public int FilePriority => ProviderPriority;
+    public bool IsFileOptIn => false;
 
     public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
         this.settings = EComicSettings.From(settings);

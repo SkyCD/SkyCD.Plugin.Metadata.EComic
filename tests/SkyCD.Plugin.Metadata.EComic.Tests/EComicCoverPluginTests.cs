@@ -66,7 +66,7 @@ public sealed class EComicCoverPluginTests
         var plugin = new EComicCoverPlugin();
         plugin.ApplySettings(EComicFixtures.Settings(collectionEnabled: true, extractCovers: false).ToDictionary());
 
-        Assert.Empty(plugin.Descriptor.Extensions);
+        Assert.Empty(plugin.FileExtensions);
         var result = await EComicFixtures.GenerateCoverAsync(
             EComicFixtures.ComicWithPage(), EComicFixtures.Settings(extractCovers: false));
         Assert.Null(result);
@@ -142,13 +142,13 @@ public sealed class EComicCoverPluginTests
         var plugin = new EComicCoverPlugin();
         plugin.ApplySettings(EComicFixtures.Settings(extractCovers: true).ToDictionary());
 
-        Assert.False(plugin.Descriptor.IsOptIn);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(plugin.Descriptor.PropertyKeys));
-        Assert.Equal(EComicSchema.PreviewSchemaId, plugin.Descriptor.SchemaId);
-        Assert.NotEmpty(plugin.Descriptor.Extensions);
-        Assert.Contains(".cbz", plugin.Descriptor.Extensions);
-        Assert.Contains(".cbr", plugin.Descriptor.Extensions);
-        Assert.Contains(".cb7", plugin.Descriptor.Extensions);
+        Assert.False(plugin.IsFileOptIn);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(plugin.OutputPropertyKeys));
+        Assert.Equal(EComicSchema.PreviewSchemaId, plugin.OutputSchemaId);
+        Assert.NotEmpty(plugin.FileExtensions);
+        Assert.Contains(".cbz", plugin.FileExtensions);
+        Assert.Contains(".cbr", plugin.FileExtensions);
+        Assert.Contains(".cb7", plugin.FileExtensions);
     }
 
     [Fact]

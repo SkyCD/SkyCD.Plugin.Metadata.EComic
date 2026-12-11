@@ -42,8 +42,8 @@ public sealed class EComicMetadataPluginTests
     [Fact]
     public void SchemaDeclaresThePropertiesTheHostApplies()
     {
-        Assert.Contains(KnownPropertyKeys.Tags, EComicSchema.Metadata.PropertyKeys);
-        Assert.Contains(KnownPropertyKeys.PreferredName, EComicSchema.Metadata.PropertyKeys);
+        Assert.Contains(KnownPropertyKeys.Tags, EComicSchema.MetadataPropertyKeys);
+        Assert.Contains(KnownPropertyKeys.PreferredName, EComicSchema.MetadataPropertyKeys);
     }
 
     [Fact]
@@ -154,8 +154,8 @@ public sealed class EComicMetadataPluginTests
         var plugin = new EComicMetadataPlugin();
         plugin.ApplySettings(EComicFixtures.Settings(collectionEnabled: false).ToDictionary());
 
-        Assert.Empty(plugin.Descriptor.Extensions);
-        Assert.Empty(plugin.Descriptor.ContentTypes);
+        Assert.Empty(plugin.FileExtensions);
+        Assert.Empty(plugin.FileContentTypes);
 
         var result = await EComicFixtures.GatherAsync(plugin, ".cbz", EComicFixtures.ComicWithPage(),
             CancellationToken.None);
@@ -168,7 +168,7 @@ public sealed class EComicMetadataPluginTests
         var plugin = new EComicMetadataPlugin();
         plugin.ApplySettings(EComicFixtures.Settings(extensions: "CBZ; .cb7 , cbz").ToDictionary());
 
-        Assert.Equal([".cbz", ".cb7"], plugin.Descriptor.Extensions);
+        Assert.Equal([".cbz", ".cb7"], plugin.FileExtensions);
     }
 
     [Fact]
