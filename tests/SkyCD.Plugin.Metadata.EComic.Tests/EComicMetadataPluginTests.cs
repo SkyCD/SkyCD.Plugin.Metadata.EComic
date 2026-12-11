@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.Linq;
@@ -35,14 +36,14 @@ public sealed class EComicMetadataPluginTests
 
         // Role fields stay unpublished while their option is off, even though they are declared.
         Assert.False(values.ContainsKey(EComicSchema.Writer));
-        Assert.False(values.ContainsKey(EComicSchema.PreferredName));
+        Assert.False(values.ContainsKey(KnownPropertyKeys.PreferredName));
     }
 
     [Fact]
     public void SchemaDeclaresThePropertiesTheHostApplies()
     {
-        Assert.Contains(EComicSchema.Metadata.Fields, field => field.Key == MetadataPropertyNames.Tags);
-        Assert.Contains(EComicSchema.Metadata.Fields, field => field.Key == MetadataPropertyNames.PreferredName);
+        Assert.Contains(EComicSchema.Metadata.Fields, field => field.Key == KnownPropertyKeys.Tags);
+        Assert.Contains(EComicSchema.Metadata.Fields, field => field.Key == KnownPropertyKeys.PreferredName);
     }
 
     [Fact]
@@ -51,13 +52,13 @@ public sealed class EComicMetadataPluginTests
         var withoutTags = await EComicFixtures.ExtractMetadataAsync(
             EComicFixtures.ComicWithPage(), settings: EComicFixtures.Settings(tagWriters: false));
         Assert.DoesNotContain(EComicSchema.Writer, withoutTags.Keys);
-        Assert.DoesNotContain(MetadataPropertyNames.Tags, withoutTags.Keys);
+        Assert.DoesNotContain(KnownPropertyKeys.Tags, withoutTags.Keys);
 
         var withTags = await EComicFixtures.ExtractMetadataAsync(
             EComicFixtures.ComicWithPage(), settings: EComicFixtures.Settings(tagWriters: true));
         Assert.Equal("Brian K. Vaughan, Fiona Staples",
             Assert.IsType<string>(withTags[EComicSchema.Writer]));
-        Assert.Equal(withTags[EComicSchema.Writer], withTags[MetadataPropertyNames.Tags]);
+        Assert.Equal(withTags[EComicSchema.Writer], withTags[KnownPropertyKeys.Tags]);
     }
 
     [Theory]
@@ -69,7 +70,7 @@ public sealed class EComicMetadataPluginTests
         var result = await EComicFixtures.ExtractMetadataAsync(
             EComicFixtures.ComicWithPage(), settings: EComicFixtures.Settings(nameSource: source));
 
-        var preferred = result.GetValueOrDefault(EComicSchema.PreferredName);
+        var preferred = result.GetValueOrDefault(KnownPropertyKeys.PreferredName);
         Assert.Equal(expected, preferred as string);
     }
 
@@ -85,7 +86,7 @@ public sealed class EComicMetadataPluginTests
             EComicFixtures.ComicWithPage(titleOnly),
             settings: EComicFixtures.Settings(nameSource: EComicNameSource.Series));
 
-        Assert.DoesNotContain(EComicSchema.PreferredName, result.Keys);
+        Assert.DoesNotContain(KnownPropertyKeys.PreferredName, result.Keys);
         Assert.Equal("Only A Title", Assert.IsType<string>(result[EComicSchema.Title]));
     }
 

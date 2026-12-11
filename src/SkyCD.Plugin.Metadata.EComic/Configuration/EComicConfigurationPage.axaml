@@ -14,9 +14,9 @@
                   Content="Create tags for writers" />
         <CheckBox
                   x:Name="ExtractCoversCheckBox"
-                  Content="Extract the cover image while indexing" />
+                  Content="Generate a first-page thumbnail while indexing" />
         <StackPanel Spacing="{DynamicResource SkySpaceXxs}">
-            <TextBlock Text="Cover size (longest edge, pixels)" FontWeight="SemiBold" />
+            <TextBlock Text="Thumbnail size (longest edge, pixels)" FontWeight="SemiBold" />
             <NumericUpDown
                            x:Name="CoverSizeBox"
                            Minimum="64"

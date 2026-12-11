@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -12,19 +13,19 @@ using SkyCD.Plugin.Metadata.EComic.Models;
 namespace SkyCD.Plugin.Metadata.EComic;
 
 /// <summary>
-/// Publishes the first page of a comic archive as a bounded JPEG cover. The descriptor is marked as an
-/// index-time preview, so the indexing pass stores the cover next to the extracted metadata and the browser
+/// Publishes the first page of a comic archive as a bounded JPEG thumbnail. The descriptor is marked as an
+/// index-time preview, so the indexing pass stores the thumbnail next to the extracted metadata and the browser
 /// can show artwork without a second request.
 /// </summary>
 /// <remarks>
 /// A missing first page, an unreadable page, a page above the size or pixel bound and a disabled option all
-/// yield an empty artifact list, which is the explicit "no cover" state. Extraction of metadata is never
-/// affected by a cover failure.
+/// yield an empty artifact list, which is the explicit "no thumbnail" state. Extraction of metadata is never
+/// affected by a thumbnail failure.
 /// </remarks>
 public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsumer
 {
     public string SourceId => Descriptor.Schema.Id;
-    public string DisplayName => "Comic Cover";
+    public string DisplayName => "Comic Thumbnail";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
@@ -113,7 +114,7 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
             }
 
             input.Progress?.Report(new MediaProgress(1));
-            properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(CoverContentType, cover);
+            properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(CoverContentType, cover);
             return MetadataGatheringResult.Success(SourceId);
         }
     }

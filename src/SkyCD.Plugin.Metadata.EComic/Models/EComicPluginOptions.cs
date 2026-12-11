@@ -36,11 +36,11 @@ public sealed record EComicPluginOptions
     /// <summary>ComicInfo.xml larger than this is ignored rather than parsed.</summary>
     public int MaxComicInfoBytes { get; }
 
-    /// <summary>A first page larger than this is not compressed into a cover; the archive still yields metadata.</summary>
+    /// <summary>A first page larger than this is not compressed into a thumbnail; the archive still yields metadata.</summary>
     public long MaxPageBytes { get; }
 
     /// <summary>
-    /// Pixel cap for the page decoded into a cover. A small file can still describe a huge canvas, and the
+    /// Pixel cap for the page decoded into a thumbnail. A small file can still describe a huge canvas, and the
     /// decoded bitmap is what consumes memory, so the compressed size alone is not a safe bound.
     /// </summary>
     public int MaxPagePixels { get; }

@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.SDK.Capabilities.Media;
 using System;
 using System.Linq;
@@ -136,13 +137,13 @@ public sealed class EComicCoverPluginTests
     }
 
     [Fact]
-    public void Descriptor_MarksTheCoverAsAnIndexTimePreview()
+    public void Descriptor_DeclaresOnlyAThumbnailForIndexTimePreview()
     {
         var plugin = new EComicCoverPlugin();
         plugin.ApplySettings(EComicFixtures.Settings(extractCovers: true).ToDictionary());
 
         Assert.False(plugin.Descriptor.IsOptIn);
-        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(plugin.Descriptor.Schema.Fields).Key);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(plugin.Descriptor.Schema.Fields).Key);
         Assert.Equal(EComicSchema.PreviewSchemaId, plugin.Descriptor.Schema.Id);
         Assert.NotEmpty(plugin.Descriptor.Extensions);
         Assert.Contains(".cbz", plugin.Descriptor.Extensions);
