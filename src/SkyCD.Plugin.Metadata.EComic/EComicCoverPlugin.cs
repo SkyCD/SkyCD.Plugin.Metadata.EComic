@@ -24,7 +24,7 @@ namespace SkyCD.Plugin.Metadata.EComic;
 /// </remarks>
 public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsumer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => EComicSchema.PreviewSchemaId;
     public string DisplayName => "Comic Thumbnail";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -50,10 +50,6 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public string OutputSchemaId => EComicSchema.PreviewSchemaId;
-    public int OutputSchemaVersion => EComicSchema.PreviewSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => EComicSchema.PreviewPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => settings.CollectionEnabled && settings.ExtractCovers ? settings.Extensions : [];
     public IReadOnlyList<string> SupportedContentTypes => settings.CollectionEnabled && settings.ExtractCovers ? EComicSchema.ContentTypes : [];
     public int GatheringPriority => ProviderPriority;

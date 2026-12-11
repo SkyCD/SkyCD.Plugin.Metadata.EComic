@@ -40,13 +40,6 @@ public sealed class EComicMetadataPluginTests
     }
 
     [Fact]
-    public void SchemaDeclaresThePropertiesTheHostApplies()
-    {
-        Assert.Contains(KnownPropertyKeys.Tags, EComicSchema.MetadataPropertyKeys);
-        Assert.Contains(KnownPropertyKeys.PreferredName, EComicSchema.MetadataPropertyKeys);
-    }
-
-    [Fact]
     public async Task Writer_IsPublishedOnlyWhenWriterTagsAreEnabled()
     {
         var withoutTags = await EComicFixtures.ExtractMetadataAsync(

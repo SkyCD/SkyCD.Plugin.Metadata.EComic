@@ -12,10 +12,8 @@ namespace SkyCD.Plugin.Metadata.EComic.Models;
 public static class EComicSchema
 {
     public const string MetadataSchemaId = "skycd.ecomic.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.ecomic.preview";
-    public const int PreviewSchemaVersion = 2;
 
     /// <summary>The archive flavor detected from the bytes, for example <c>zip</c>, <c>rar</c> or <c>7z</c>.</summary>
     public const string Container = "Container";
@@ -50,23 +48,5 @@ public static class EComicSchema
         "application/x-cb7"
     ];
 
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        Container,
-        Series,
-        Title,
-        Number,
-        Volume,
-        Writer,
-        KnownPropertyKeys.Tags,
-        Publisher,
-        Genre,
-        Year,
-        PageCount,
-        LanguageIso,
-        Summary,
-        KnownPropertyKeys.PreferredName
-    ];
-
     /// <summary>Preview results carry the cover image itself rather than values, so the schema is identity only.</summary>
-    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }
