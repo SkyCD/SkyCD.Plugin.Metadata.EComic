@@ -17,7 +17,7 @@
                   Content="Generate a first-page thumbnail while indexing" />
         <StackPanel Spacing="{DynamicResource SkySpaceXxs}">
             <TextBlock Text="Thumbnail size (longest edge, pixels)" FontWeight="SemiBold" />
-            <NumericUpDown
+            <input:SkyNumericUpDown
                            x:Name="CoverSizeBox"
                            Minimum="64"
                            Maximum="2048"
