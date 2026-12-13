@@ -14,7 +14,6 @@
               CopyToOutputDirectory="PreserveNewest" Pack="false" Condition="'$(PkgSkyCD_Plugin_Imaging)' != ''"/>
         <!-- Configuration surface only; the extraction capabilities never touch UI types. -->
         <PackageReference Include="Avalonia" Version="12.1.6"/>
-        <PackageReference Include="Avalonia.Desktop" Version="12.1.6"/>
     </ItemGroup>
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
