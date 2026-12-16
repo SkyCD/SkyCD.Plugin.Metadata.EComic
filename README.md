@@ -96,5 +96,5 @@ list in the plugin settings. Covers are written as JPEG.
 
 ## License
 
-[MIT](LICENSE). Bundled dependencies keep their own licenses; the notice of the `SkyCD.Media.Imaging` package
+The notice of the `SkyCD.Media.Imaging` package
 ships inside the plugin package as `SkyCD.Media.Imaging.NOTICE.txt`.
