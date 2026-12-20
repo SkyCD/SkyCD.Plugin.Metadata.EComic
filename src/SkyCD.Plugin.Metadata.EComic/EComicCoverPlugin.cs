@@ -3,7 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Configuration;
+using SkyCD.SDK.Collections;
+using SkyCD.SDK.Services;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Media.Imaging.Exceptions;
 using SkyCD.Plugin.Metadata.EComic.Exceptions;
@@ -22,7 +23,7 @@ namespace SkyCD.Plugin.Metadata.EComic;
 /// yield an empty artifact list, which is the explicit "no thumbnail" state. Extraction of metadata is never
 /// affected by a thumbnail failure.
 /// </remarks>
-public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsumer
+public sealed class EComicCoverPlugin : IMetadataGatherer, IDisposable
 {
     public string SourceId => EComicSchema.PreviewSchemaId;
     public string DisplayName => "Comic Thumbnail";
@@ -37,11 +38,18 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
     private const string CoverContentType = "image/jpeg";
 
     private readonly EComicPluginOptions options;
-    private EComicSettings settings = EComicSettings.Default;
+    private volatile EComicSettings settings = EComicSettings.Default;
+    private readonly IPluginSettingsCollection<EComicSettingsRecord, string>? storedSettings;
 
-    public EComicCoverPlugin()
+    public EComicCoverPlugin(IPluginDatabaseService? database = null)
         : this(EComicPluginOptions.Default)
     {
+        if (database is not null)
+        {
+            storedSettings = database.GetSettingsCollection<EComicSettingsRecord, string>();
+            OnSettingsChanged(this, storedSettings.Get());
+            storedSettings.Changed += OnSettingsChanged;
+        }
     }
 
     public EComicCoverPlugin(EComicPluginOptions options)
@@ -56,6 +64,13 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IPluginSettingsConsum
 
     public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
         this.settings = EComicSettings.From(settings);
+
+    private void OnSettingsChanged(object? sender, EComicSettingsRecord value) => ApplySettings(value.ToDictionary());
+
+    public void Dispose()
+    {
+        if (storedSettings is not null) storedSettings.Changed -= OnSettingsChanged;
+    }
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

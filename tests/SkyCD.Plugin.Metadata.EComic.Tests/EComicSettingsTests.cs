@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Configuration;
+using SkyCD.TestSupport;
 using Xunit;
 using SkyCD.Plugin.Metadata.EComic.Configuration;
 using SkyCD.Plugin.Metadata.EComic.Models;
@@ -123,47 +123,21 @@ public sealed class EComicSettingsTests
     }
 
     [Fact]
-    public async Task ConfigurationPlugin_ReturnsSettingsForItsOwnSurface()
+    public async Task ConfigurationPageDoesNotPersistWhenUnchanged()
     {
-        var plugin = new EComicConfigurationPlugin();
-        using var page = await plugin.CreatePageAsync(new PluginConfigurationRequest
-        {
-            ConfigurationId = "ecomic.settings",
-            CurrentSettings = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
-            {
-                [EComicSettings.NameSourceKey] = "series",
-                [EComicSettings.CoverSizeKey] = "480"
-            }
-        });
-
-        var result = await page.AcceptAsync();
-        Assert.True(result.Success);
-        Assert.False(result.Canceled);
-        Assert.Equal("series", result.Settings[EComicSettings.NameSourceKey]);
-        Assert.Equal("480", result.Settings[EComicSettings.CoverSizeKey]);
-    }
-
-    [Fact]
-    public async Task ConfigurationPlugin_RejectsAForeignConfigurationId()
-    {
-        var plugin = new EComicConfigurationPlugin();
-        using var page = await plugin.CreatePageAsync(new PluginConfigurationRequest
-        {
-            ConfigurationId = "someone.else"
-        });
-
-        var result = await page.AcceptAsync();
-        Assert.False(result.Success);
-        Assert.Contains("someone.else", result.Error, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void ConfigurationPlugin_DescribesItsSurface()
-    {
-        var descriptor = Assert.Single(new EComicConfigurationPlugin().Configurations);
-
-        Assert.Equal("ecomic.settings", descriptor.ConfigurationId);
-        Assert.Equal("eComic", descriptor.Title);
-        Assert.Equal("Metadata", descriptor.Group);
+        var database = new InMemoryPluginSettingsStorage();
+        var storage = database.GetSettingsCollection<EComicSettingsRecord, string>();
+        var original = EComicSettingsRecord.From(new Dictionary<string, string?> { [EComicSettings.CoverSizeKey] = "480" });
+        storage.Save(original);
+        var plugin = new EComicConfigurationPlugin(database);
+        var descriptor = Assert.Single(plugin.ConfigurationPages);
+        Assert.Equal("ecomic.settings", descriptor.Key);
+        Assert.Equal("eComic", descriptor.Value.Title);
+        Assert.Equal("Metadata", descriptor.Value.Group);
+        using var page = await descriptor.Value.CreatePageAsync();
+        Assert.False(page.IsChanged);
+        Assert.True(await page.ValidateAsync());
+        await page.CommitAsync();
+        Assert.Equal(original, storage.Get());
     }
 }
