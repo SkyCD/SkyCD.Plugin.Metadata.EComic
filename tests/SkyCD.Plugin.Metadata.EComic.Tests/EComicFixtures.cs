@@ -143,7 +143,7 @@ internal static class EComicFixtures
         var name = "fixture" + extension;
         using var input = new MetadataGatheringInput(name, source);
         var properties = new Dictionary<string, object>();
-        await gatherer.GatherAsync(MetadataTarget.FilePath(name), properties, input, token);
+        await gatherer.GatherAsync(input, properties, token);
         return properties;
     }
 
