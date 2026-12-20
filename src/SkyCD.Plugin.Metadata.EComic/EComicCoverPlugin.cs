@@ -30,10 +30,6 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IDisposable
     public bool IsSupported(MetadataGatheringInput input) =>
         input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
     private const int ProviderPriority = 10;
     private const string CoverContentType = "image/jpeg";
 
@@ -72,8 +68,8 @@ public sealed class EComicCoverPlugin : IMetadataGatherer, IDisposable
         if (storedSettings is not null) storedSettings.Changed -= OnSettingsChanged;
     }
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
