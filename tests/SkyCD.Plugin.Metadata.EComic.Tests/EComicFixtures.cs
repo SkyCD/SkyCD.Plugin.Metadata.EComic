@@ -1,4 +1,4 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkiaSharp;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.EComic.Models;
 using SkyCD.TestSupport;
 
@@ -136,7 +136,7 @@ internal static class EComicFixtures
         return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as byte[];
     }
 
-    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
+    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability gatherer, string extension,
         byte[] bytes, CancellationToken token)
     {
         using var source = new ByteArrayMetadataStream(bytes);

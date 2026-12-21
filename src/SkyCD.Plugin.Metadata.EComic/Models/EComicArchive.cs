@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using SharpCompress.Archives;
 using SharpCompress.Common;
 using SharpCompress.Readers;
-using SkyCD.SDK.Capabilities.Media;
+
 using SkyCD.Plugin.Metadata.EComic.Exceptions;
 using SkyCD.Plugin.Metadata.EComic.Parsing;
 

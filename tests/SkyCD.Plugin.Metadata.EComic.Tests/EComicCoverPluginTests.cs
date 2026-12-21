@@ -1,5 +1,5 @@
-using SkyCD.SDK.Properties;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Database.Catalog.Properties;
+
 using System;
 using System.Linq;
 using System.Threading;

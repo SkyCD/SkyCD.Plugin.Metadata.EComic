@@ -1,11 +1,10 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Database.PluginData;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.EComic.Exceptions;
 using SkyCD.Plugin.Metadata.EComic.Models;
 
@@ -22,7 +21,7 @@ namespace SkyCD.Plugin.Metadata.EComic;
 /// The catalogued file name is never rewritten here; the preferred name travels as metadata and the host
 /// decides how to present it.
 /// </remarks>
-public sealed class EComicMetadataPlugin : IMetadataGatherer, IDisposable
+public sealed class EComicMetadataPlugin : IMetadataGathererCapability, IDisposable
 {
     public string SourceId => EComicSchema.MetadataSchemaId;
     public string DisplayName => "E Comic Metadata";

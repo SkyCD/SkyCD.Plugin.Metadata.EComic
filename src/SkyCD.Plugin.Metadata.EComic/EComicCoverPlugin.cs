@@ -1,11 +1,10 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Database.PluginData;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Media.Imaging.Exceptions;
 using SkyCD.Plugin.Metadata.EComic.Exceptions;
 using SkyCD.Plugin.Metadata.EComic.Export;
@@ -23,7 +22,7 @@ namespace SkyCD.Plugin.Metadata.EComic;
 /// yield an empty artifact list, which is the explicit "no thumbnail" state. Extraction of metadata is never
 /// affected by a thumbnail failure.
 /// </remarks>
-public sealed class EComicCoverPlugin : IMetadataGatherer, IDisposable
+public sealed class EComicCoverPlugin : IMetadataGathererCapability, IDisposable
 {
     public string SourceId => EComicSchema.PreviewSchemaId;
     public string DisplayName => "Comic Thumbnail";
